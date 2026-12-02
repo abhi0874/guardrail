@@ -29,7 +29,7 @@ npm ci --ignore-scripts
 npm run dev
 ```
 
-Open the local address printed by Next.js. Use `npm run lab` to run the four fixed local operations against disposable synthetic state. The default dashboard replays their saved results. Both modes use synthetic data. The public dashboard has no live account functionality.
+Open the local address printed by Next.js. Use `npm run lab` to run the four fixed local operations against disposable synthetic state. The default dashboard replays their saved results. The four walkthroughs use synthetic data. On the Security Scanner page, choose **Check your observation** to paste or open saved observation JSON (up to 256 KiB). Use **Load example** as a template. The browser evaluates the trace locally and clears it on refresh. **Download report** saves the finding and evidence references to your device. The public dashboard has no live account functionality.
 
 See [architecture](docs/ARCHITECTURE.md), [verification](docs/VERIFICATION.md), [deployment status and known limitations](docs/DEPLOYMENT_STATUS.md), and [licensing](LICENSING.md).
 
