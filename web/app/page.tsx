@@ -65,6 +65,14 @@ export default function Overview() {
           <Outcomes counts={counts} />
         </section>
       </div>
+      <Link className="catalog-link panel" href="/scanner/#observation">
+        <ScanLine />
+        <span>
+          <b>Run the Scanner on your own observation</b>
+          <small>Evaluate a JSON trace in your browser.</small>
+        </span>
+        <ArrowRight />
+      </Link>
       <div className="section-caption">
         <h2>Release snapshot</h2>
         <span>Historical CI results</span>
