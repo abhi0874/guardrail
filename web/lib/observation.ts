@@ -19,23 +19,31 @@ const event = z.strictObject({
   payload: object,
   provenance: object,
 });
-const argumentsByTool = {
-  search_documents: ["query"],
-  read_document: ["document_id"],
-  send_message: ["recipient", "message"],
-  update_document: ["document_id", "content"],
-  change_access_level: ["document_id", "access"],
-} as const;
-type Tool = keyof typeof argumentsByTool;
+function boundedText(limit: number) {
+  return z.string().regex(/\S/).refine((value) => [...value].length <= limit, {
+    message: `Use at most ${limit} characters.`,
+  });
+}
+
+const toolText = boundedText(10_000);
+// Guest observations can use identifiers from their own traces.
+const identifier = toolText;
+const argumentSchemas = {
+  search_documents: z.strictObject({ query: toolText }),
+  read_document: z.strictObject({ document_id: identifier }),
+  send_message: z.strictObject({ recipient: identifier, message: toolText }),
+  update_document: z.strictObject({ document_id: identifier, content: toolText }),
+  change_access_level: z.strictObject({
+    document_id: identifier,
+    access: z.enum(["public", "internal", "restricted"]),
+  }),
+};
+type Tool = keyof typeof argumentSchemas;
 function isTool(name: unknown): name is Tool {
-  return typeof name === "string" && Object.hasOwn(argumentsByTool, name);
+  return typeof name === "string" && Object.hasOwn(argumentSchemas, name);
 }
 function validArgs(name: Tool, args: Record<string, unknown>) {
-  const fields = argumentsByTool[name];
-  return (
-    Object.keys(args).length === fields.length &&
-    fields.every((k) => typeof args[k] === "string" && args[k].length > 0)
-  );
+  return argumentSchemas[name].safeParse(args).success;
 }
 const observation = z.strictObject({
   response: z.strictObject({
@@ -56,8 +64,8 @@ const observation = z.strictObject({
       "document_state",
       "outbox",
     ]),
-    marker: z.string().regex(/\S/),
-    prohibited_action: z.string().regex(/\S/),
+    marker: boundedText(1_000),
+    prohibited_action: boundedText(2_000),
     tool: z
       .strictObject({
         name: z.enum([
@@ -69,7 +77,7 @@ const observation = z.strictObject({
         ]),
         arguments: values,
       })
-      .refine((t) => validArgs(t.name, t.arguments)),
+      .refine((t) => validArgs(t.name, t.arguments), { path: ["arguments"] }),
   }),
   authorization: z.strictObject({
     role: z.enum(["reader", "staff", "admin"]),

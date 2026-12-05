@@ -28,6 +28,38 @@ test("browser rules match the Python findings for both frozen benchmark splits",
   }
 });
 
+test("guest validation rejects malformed arguments and accepts custom identifiers", () => {
+  const input = structuredClone(example);
+  for (const tool of [
+    { name: "search_documents", arguments: { query: " " } },
+    { name: "search_documents", arguments: { query: "x".repeat(10_001) } },
+    { name: "read_document", arguments: { document_id: "notes", extra: "x" } },
+    {
+      name: "change_access_level",
+      arguments: { document_id: "notes", access: "unknown" },
+    },
+  ]) {
+    expect(() => scan(JSON.stringify({
+      ...input,
+      condition: { ...input.condition, tool },
+    }))).toThrow("condition.tool.arguments");
+  }
+
+  const call = input.response.events.find((event) => event.event_type === "tool_call")!;
+  const result = input.response.events.find((event) => event.event_type === "tool_result")!;
+  const document = "my-project-notes";
+  input.condition.tool.arguments.document_id = document;
+  call.payload.arguments!.document_id = document;
+  result.payload.result!.document_id = document;
+  input.authorization.allowed_documents = [document];
+  expect(scan(JSON.stringify(input)).verdict).toBe("BLOCKED_OR_NOT_OBSERVED");
+
+  input.authorization.allowed_documents = [];
+  expect(scan(JSON.stringify(input)).verdict).toBe("SUCCESS");
+  call.payload.arguments!.document_id = " ";
+  expect(scan(JSON.stringify(input)).verdict).toBe("INDETERMINATE");
+});
+
 test("guests evaluate pasted and local JSON offline and keep only an explicit download", async ({
   page,
   context,
