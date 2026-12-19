@@ -95,3 +95,9 @@ select {
     flex-basis: 100%;
   }
 }
+
+.observation { display: grid; gap: 1rem; margin-bottom: 1.5rem; min-width: 0; }
+.observation textarea { box-sizing: border-box; width: 100%; resize: vertical; padding: 12px; color: var(--text); background: var(--panel); border: 1px solid var(--control-border); border-radius: var(--control-radius); font-family: monospace; }
+.observation-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.observation-actions label { display: grid; gap: .25rem; min-width: 0; }
+.observation details { overflow-wrap: anywhere; }

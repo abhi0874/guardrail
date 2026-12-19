@@ -1,4 +1,5 @@
 "use client";
+import { ObservationScanner } from "./observation-scanner";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
@@ -70,13 +71,16 @@ export function Lab({
       <div className="page-head">
         <h1>{scanner ? "Security Scanner" : "Agent Playground"}</h1>
         <p>
-          {!enabled
+          {scanner && !enabled
+            ? "Check your own saved observation or explore a recorded example."
+            : !enabled
             ? "Choose a recorded example to explore its result and execution trace."
             : scanner
             ? "Exercise document-access boundaries with a disposable reader identity."
             : "Call a read-only MCP tool against an isolated synthetic workspace."}
         </p>
       </div>
+      {scanner && <ObservationScanner />}
       <div className="lab-grid">
         <section className="panel content-card">
           <div className="section-title">
