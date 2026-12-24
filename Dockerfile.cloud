@@ -1,5 +1,5 @@
 FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv
-FROM python:3.11.18-alpine3.24@sha256:7fbad8e4652eae0186429a6f26cf5b23e27e8c6fd7ac4d0cfd7a6988cdeea1e1 AS python-base
+FROM python:3.15.3-alpine3.24@sha256:8dd93c7c85ffa0a934cdbc771f47a0ed90866abb0a0a06ecc3a158764db1d9f1 AS python-base
 # Use the system libpq so PostgreSQL and its TLS and Kerberos libraries receive Alpine updates.
 RUN apk add --no-cache krb5-libs=1.22.5-r0 libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 zlib=1.4-r0 libpq=18.7-r0 \
     && python -m pip uninstall --yes setuptools pip \
